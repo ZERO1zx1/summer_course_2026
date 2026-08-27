@@ -1,57 +1,154 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="mn">
 
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Generative Art Studio</title>
+  <meta name="theme-color" content="#080b16">
+  <title>Математик Мэдлэгийн График</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet">
   <script src="./js/p5.js"></script>
   <link rel="stylesheet" href="./css/style.css">
 </head>
 
 <body>
-  <h1>Generative Art Studio</h1>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#top" aria-label="Математик Мэдлэгийн График эхлэл">
+        <span class="brand-mark">∑</span>
+        <span>
+          <strong>МАТЕМАТИК</strong>
+          <small>МЭДЛЭГИЙН ГРАФИК</small>
+        </span>
+      </a>
+      <div class="topbar-meta">
+        <span class="live-dot"></span>
+        <span>REAL-TIME KNOWLEDGE SYSTEM</span>
+        <span class="version">v1.0</span>
+      </div>
+    </header>
 
-  <div class="controls">
-    <div class="control">
-      <label for="countInput">Particle Count: <span id="countValue">15</span></label>
-      <input type="range" id="countInput" min="5" max="50" value="15">
-    </div>
+    <main id="top" class="workspace">
+      <aside class="control-panel" aria-label="Графикийн удирдлага">
+        <div class="panel-intro">
+          <span class="eyebrow">SCENE ENGINE / 04</span>
+          <h1>Санаанууд<br><em>хэрхэн холбогдох вэ?</em></h1>
+          <p>Математикийн ойлголтуудыг нэг системийн доторх зангилаа, холбоосоор ажиглаарай.</p>
+        </div>
 
-    <div class="control">
-      <label for="speedInput">Speed: <span id="speedValue">1.5</span></label>
-      <input type="range" id="speedInput" min="0.5" max="3" step="0.1" value="1.5">
-    </div>
+        <div class="control-section">
+          <div class="section-title"><span>01</span>
+            <h2>Графикийн тохиргоо</h2>
+          </div>
+          <div class="control-row">
+            <label for="countInput">Зангилааны тоо <output id="countValue">16</output></label>
+            <input type="range" id="countInput" min="8" max="24" value="16">
+          </div>
+          <div class="control-row">
+            <label for="speedInput">Хөдөлгөөний хурд <output id="speedValue">1.2</output></label>
+            <input type="range" id="speedInput" min="0.3" max="3" step="0.1" value="1.2">
+          </div>
+          <div class="control-row split-control">
+            <label for="shapeSelect">Зангилааны хэлбэр</label>
+            <select id="shapeSelect">
+              <option value="circle">Circle</option>
+              <option value="square">Square</option>
+              <option value="triangle">Triangle</option>
+            </select>
+          </div>
+          <div class="control-row split-control">
+            <label for="topicSelect">Мэдлэгийн бүлэг</label>
+            <select id="topicSelect">
+              <option value="all">Бүх ойлголт</option>
+              <option value="number">Тоон систем</option>
+              <option value="algebra">Алгебр</option>
+              <option value="geometry">Геометр</option>
+              <option value="calculus">Анализ</option>
+            </select>
+          </div>
+          <label class="toggle-row" for="labelsInput">
+            <span><strong>Тайлбар харуулах</strong><small>Ойлголтын нэрийг canvas дээр харуулна</small></span>
+            <input type="checkbox" id="labelsInput" checked>
+            <span class="toggle-ui"></span>
+          </label>
+        </div>
 
-    <div class="control">
-      <label for="shapeSelect">Shape:</label>
-      <select id="shapeSelect">
-        <option value="circle">Circle</option>
-        <option value="square">Square</option>
-        <option value="triangle">Triangle</option>
-      </select>
-    </div>
+        <div class="control-section">
+          <div class="section-title"><span>02</span>
+            <h2>Өнгөний палитр</h2>
+          </div>
+          <div class="palette-row">
+            <label class="color-chip" for="color1"><input type="color" id="color1" value="#8cf0d0"><span></span></label>
+            <label class="color-chip" for="color2"><input type="color" id="color2" value="#6ca9ff"><span></span></label>
+            <label class="color-chip" for="color3"><input type="color" id="color3" value="#f7c873"><span></span></label>
+            <label class="color-chip background-chip" for="bgInput"><input type="color" id="bgInput"
+                value="#080b16"><span></span></label>
+          </div>
+          <p class="helper-text">Зангилаа, холбоос, background-ийн өнгийг өөрийн mood-д тохируул.</p>
+        </div>
 
-    <div class="control">
-      <label for="bgInput">Background:</label>
-      <input type="color" id="bgInput" value="#0a0a1a">
-    </div>
+        <div class="action-stack">
+          <button class="primary-button" id="rebuildBtn"><span>↻</span> График шинэчлэх</button>
+          <button class="secondary-button" id="saveBtn"><span>↓</span> PNG хадгалах</button>
+        </div>
 
-    <div class="control">
-      <label>Palette:</label>
-      <input type="color" id="color1" value="#00ff88">
-      <input type="color" id="color2" value="#00ccff">
-      <input type="color" id="color3" value="#ff00ff">
-    </div>
+        <div class="legend">
+          <div class="legend-label">Ангиллын тайлбар</div>
+          <div class="legend-item"><i class="legend-dot number-dot"></i>Тоон систем</div>
+          <div class="legend-item"><i class="legend-dot algebra-dot"></i>Алгебр</div>
+          <div class="legend-item"><i class="legend-dot geometry-dot"></i>Геометр</div>
+          <div class="legend-item"><i class="legend-dot calculus-dot"></i>Анализ</div>
+        </div>
+      </aside>
 
-    <div class="control">
-      <button id="rebuildBtn">Rebuild Scene</button>
-      <button id="saveBtn">Save Screenshot</button>
-    </div>
+      <section class="graph-column" aria-label="Математикийн мэдлэгийн график">
+        <div class="graph-heading">
+          <div>
+            <span class="eyebrow">INTERACTIVE MAP / MATHEMATICS</span>
+            <h2>Мэдлэгийн <span>архитектур</span></h2>
+          </div>
+          <div class="heading-note"><span class="formula-badge">f(x) = ∫∇ · dx</span><span>холбоос бүр<br>нэг
+              санаа</span></div>
+        </div>
+
+        <div class="graph-card">
+          <div class="canvas-toolbar">
+            <div class="canvas-status"><span class="status-pulse"></span><span id="sceneStatus">Систем идэвхтэй</span>
+            </div>
+            <div class="canvas-stats"><span><b id="nodeCount">16</b> nodes</span><span><b id="edgeCount">18</b>
+                links</span><span><b id="frameCount">0</b> frames</span></div>
+          </div>
+          <div id="canvas-container" aria-label="Хөдөлгөөнт мэдлэгийн график canvas"></div>
+          <div class="canvas-hint"><span>CLICK</span> canvas дээр дарж шинэ arrangement үүсгэнэ <span
+              class="hint-separator">·</span> <span>DRAG</span> node-уудыг судална</div>
+        </div>
+
+        <div class="insight-grid">
+          <article class="insight-card selected-card" id="selectedCard">
+            <div class="insight-topline"><span class="eyebrow">SELECTED NODE</span><span class="node-index"
+                id="selectedIndex">—</span></div>
+            <h3 id="selectedTitle">Зангилаа сонгоно уу</h3>
+            <p id="selectedDescription">Canvas дээрх ойлголтын зангилаан дээр дарахад тухайн сэдвийн дэлгэрэнгүй
+              мэдээлэл энд гарна.</p>
+            <div class="formula-line" id="selectedFormula">∅</div>
+          </article>
+          <article class="insight-card stat-card">
+            <div class="insight-topline"><span class="eyebrow">GRAPH LOGIC</span><span class="logic-icon">⊹</span></div>
+            <div class="stat-number" id="connectionScore">1.00</div>
+            <p>Сүлжээний холболтын индекс</p>
+            <div class="mini-bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+          </article>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer"><span>Математик бол тусгаар томьёо биш, харин санаануудын сүлжээ.</span><span>BUILD WITH
+        p5.js · DATA-DRIVEN DESIGN</span></footer>
   </div>
-
-  <div id="canvas-container"></div>
-
   <script src="./js/script.js"></script>
 </body>
 
