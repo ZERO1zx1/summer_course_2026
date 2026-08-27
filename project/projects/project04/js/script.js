@@ -96,13 +96,13 @@ function buildScene(plan) {
 
   nodePool.forEach((node, index) => {
     const angle = (TWO_PI * index) / nodePool.length - HALF_PI + random(-0.18, 0.18);
-    const distance = random(0.48, 1);
+    const radial = random(0.48, 1);
     particles.push({
       ...node,
-      x: center.x + Math.cos(angle) * radiusX * distance,
-      y: center.y + Math.sin(angle) * radiusY * distance,
-      baseX: center.x + Math.cos(angle) * radiusX * distance,
-      baseY: center.y + Math.sin(angle) * radiusY * distance,
+      x: center.x + Math.cos(angle) * radiusX * radial,
+      y: center.y + Math.sin(angle) * radiusY * radial,
+      baseX: center.x + Math.cos(angle) * radiusX * radial,
+      baseY: center.y + Math.sin(angle) * radiusY * radial,
       z: random(-150, 150),
       baseZ: random(-150, 150),
       size: random(plan.minSize, plan.maxSize),
