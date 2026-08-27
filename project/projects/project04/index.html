@@ -111,8 +111,13 @@
             <span class="eyebrow">INTERACTIVE MAP / MATHEMATICS</span>
             <h2>Мэдлэгийн <span>архитектур</span></h2>
           </div>
-          <div class="heading-note"><span class="formula-badge">f(x) = ∫∇ · dx</span><span>холбоос бүр<br>нэг
-              санаа</span></div>
+          <div class="heading-tools">
+            <div class="view-switcher" role="group" aria-label="Графикийн харагдац сонгох">
+              <button class="view-button active" id="view2dBtn" type="button" aria-pressed="true">2D VIEW</button>
+              <button class="view-button" id="view3dBtn" type="button" aria-pressed="false">3D VIEW</button>
+            </div>
+            <div class="heading-note"><span class="formula-badge">f(x) = ∫∇ · dx</span><span id="viewHint">холбоос бүр<br>нэг санаа</span></div>
+          </div>
         </div>
 
         <div class="graph-card">
@@ -123,7 +128,7 @@
                 links</span><span><b id="frameCount">0</b> frames</span></div>
           </div>
           <div id="canvas-container" aria-label="Хөдөлгөөнт мэдлэгийн график canvas"></div>
-          <div class="canvas-hint"><span>CLICK</span> canvas дээр дарж шинэ arrangement үүсгэнэ <span
+          <div class="canvas-hint" id="canvasHint"><span>CLICK</span> canvas дээр дарж шинэ arrangement үүсгэнэ <span
               class="hint-separator">·</span> <span>DRAG</span> node-уудыг судална</div>
         </div>
 

@@ -55,6 +55,9 @@ let selectedParticle = null;
 let isPointerDown = false;
 let draggedParticle = null;
 let handledByNativePointer = false;
+let viewMode = "2d";
+let cameraRotation = { x: -0.12, y: -0.28 };
+let lastPointer = null;
 let lastBuildAt = 0;
 
 const categoryColor = {
@@ -100,6 +103,8 @@ function buildScene(plan) {
       y: center.y + Math.sin(angle) * radiusY * distance,
       baseX: center.x + Math.cos(angle) * radiusX * distance,
       baseY: center.y + Math.sin(angle) * radiusY * distance,
+      z: random(-150, 150),
+      baseZ: random(-150, 150),
       size: random(plan.minSize, plan.maxSize),
       vx: random(-0.45, 0.45),
       vy: random(-0.45, 0.45),
@@ -122,14 +127,18 @@ function buildScene(plan) {
 
 function draw() {
   background(artPlan.background);
-  drawAtmosphere();
-  drawGrid();
-  drawEdges();
-  for (const particle of particles) {
-    updateParticle(particle);
-    drawParticle(particle, artPlan.shape);
+  if (viewMode === "3d") {
+    draw3DScene();
+  } else {
+    drawAtmosphere();
+    drawGrid();
+    drawEdges();
+    for (const particle of particles) {
+      updateParticle(particle);
+      drawParticle(particle, artPlan.shape);
+    }
+    drawCursorHint();
   }
-  drawCursorHint();
   updateLiveStats();
 }
 
@@ -195,6 +204,86 @@ function updateParticle(particle) {
   }
   particle.pulse += 0.035 * artPlan.speed;
 }
+
+function updateParticle3D(particle) {
+  updateParticle(particle);
+  particle.z += Math.sin(frameCount * 0.008 + particle.phase) * artPlan.speed * 0.18;
+  particle.z += (particle.baseZ - particle.z) * 0.001;
+  if (particle.z < -180 || particle.z > 180) particle.baseZ *= -1;
+}
+
+function project3D(point) {
+  const centerX = width * 0.5;
+  const centerY = height * 0.5;
+  const x = point.x - centerX;
+  const y = point.y - centerY;
+  const cosY = Math.cos(cameraRotation.y);
+  const sinY = Math.sin(cameraRotation.y);
+  const rotatedX = x * cosY - point.z * sinY;
+  const rotatedZ = x * sinY + point.z * cosY;
+  const cosX = Math.cos(cameraRotation.x);
+  const sinX = Math.sin(cameraRotation.x);
+  const rotatedY = y * cosX - rotatedZ * sinX;
+  const depth = y * sinX + rotatedZ * cosX;
+  const perspective = constrain(520 / (520 + depth), 0.58, 1.55);
+  return { x: centerX + rotatedX * perspective, y: centerY + rotatedY * perspective, scale: perspective, depth };
+}
+
+function draw3DScene() {
+  for (const particle of particles) updateParticle3D(particle);
+  drawAtmosphere();
+  draw3DGrid();
+  draw3DEdges();
+  [...particles].sort((a, b) => project3D(a).depth - project3D(b).depth).forEach((particle) => {
+    drawProjectedParticle(particle, project3D(particle), artPlan.shape);
+  });
+  draw3DOverlay();
+}
+
+function draw3DGrid() {
+  const centerX = width * 0.5;
+  const centerY = height * 0.5;
+  const spanX = width * 0.48;
+  const spanY = height * 0.42;
+  stroke(120, 160, 220, 18);
+  strokeWeight(1);
+  for (let index = -4; index <= 4; index += 1) {
+    drawProjectedLine({ x: centerX + index * spanX / 4, y: centerY - spanY, z: -220 }, { x: centerX + index * spanX / 4, y: centerY + spanY, z: -220 });
+    drawProjectedLine({ x: centerX - spanX, y: centerY + index * spanY / 4, z: -220 }, { x: centerX + spanX, y: centerY + index * spanY / 4, z: -220 });
+  }
+  stroke(140, 215, 255, 32);
+  drawProjectedLine({ x: centerX - spanX, y: centerY, z: 0 }, { x: centerX + spanX, y: centerY, z: 0 });
+  drawProjectedLine({ x: centerX, y: centerY - spanY, z: 0 }, { x: centerX, y: centerY + spanY, z: 0 });
+}
+
+function drawProjectedLine(start, end) {
+  const first = project3D(start);
+  const second = project3D(end);
+  line(first.x, first.y, second.x, second.y);
+}
+
+function draw3DEdges() {
+  for (const edge of graphEdges) {
+    const first = project3D(edge.from);
+    const second = project3D(edge.to);
+    const isActive = edge.from === hoveredParticle || edge.to === hoveredParticle || edge.from === selectedParticle || edge.to === selectedParticle;
+    stroke(150, 188, 255, isActive ? 175 : 82);
+    strokeWeight(isActive ? 1.8 : 1);
+    line(first.x, first.y, second.x, second.y);
+  }
+}
+
+function draw3DOverlay() {
+  noStroke();
+  fill(185, 210, 255, 145);
+  textAlign(LEFT, TOP);
+  textFont("DM Mono");
+  textSize(9);
+  text("ORBITAL DEPTH // Z-AXIS ACTIVE", 18, 18);
+  textAlign(RIGHT, TOP);
+  text("ROTATION " + Math.round(degrees(cameraRotation.y)) + "°", width - 18, 18);
+}
+
 
 // ===== drawParticle: shape-аар render + label хийх =====
 function drawParticle(particle, shape) {
@@ -262,10 +351,58 @@ function drawCursorHint() {
   text("CLICK TO INSPECT", tooltipX + 10, tooltipY + 45);
 }
 
+function drawProjectedParticle(particle, projected, shape) {
+  const size = particle.size * projected.scale;
+  const isActive = particle === hoveredParticle || particle === selectedParticle;
+  const aura = color(particle.color);
+  aura.setAlpha(isActive ? 70 : 28);
+  noStroke();
+  fill(aura);
+  circle(projected.x, projected.y, size * (isActive ? 3.1 : 2.4));
+
+  fill(particle.color);
+  stroke(artPlan.background);
+  strokeWeight(3);
+  if (shape === "square") {
+    rectMode(CENTER);
+    square(projected.x, projected.y, size);
+  } else if (shape === "triangle") {
+    const radius = size * 0.68;
+    triangle(projected.x, projected.y - radius, projected.x - radius, projected.y + radius * 0.72, projected.x + radius, projected.y + radius * 0.72);
+  } else {
+    circle(projected.x, projected.y, size);
+  }
+
+  if (isActive) {
+    noFill();
+    stroke(255, 255, 255, 220);
+    strokeWeight(1.4);
+    circle(projected.x, projected.y, size + 13);
+  }
+
+  if (artPlan.showLabels || isActive) {
+    noStroke();
+    fill(238, 244, 255, isActive ? 245 : 185);
+    textAlign(CENTER, TOP);
+    textFont("DM Mono");
+    textSize(isActive ? 11 : 9);
+    text(particle.short, projected.x, projected.y + size * 0.72 + 5);
+  }
+}
+
 function getParticleAt(x, y) {
   for (let index = particles.length - 1; index >= 0; index -= 1) {
     const particle = particles[index];
     if (dist(x, y, particle.x, particle.y) < particle.size + 13) return particle;
+  }
+  return null;
+}
+
+function getParticleAt3D(x, y) {
+  const sorted = [...particles].sort((a, b) => project3D(b).depth - project3D(a).depth);
+  for (const particle of sorted) {
+    const projected = project3D(particle);
+    if (dist(x, y, projected.x, projected.y) < particle.size * projected.scale + 15) return particle;
   }
   return null;
 }
@@ -289,23 +426,33 @@ function moveParticleToPointer(particle, point) {
 function setupCanvasInteractions(canvasElement) {
   canvasElement.addEventListener("pointermove", (event) => {
     const point = getCanvasPointerPosition(event);
-    hoveredParticle = getParticleAt(point.x, point.y);
-    if (draggedParticle) moveParticleToPointer(draggedParticle, point);
-    canvasElement.style.cursor = hoveredParticle || draggedParticle ? "pointer" : "default";
+    if (viewMode === "3d") {
+      hoveredParticle = getParticleAt3D(point.x, point.y);
+      if (isPointerDown && lastPointer) {
+        cameraRotation.y += (point.x - lastPointer.x) * 0.009;
+        cameraRotation.x = constrain(cameraRotation.x + (point.y - lastPointer.y) * 0.006, -1.05, 1.05);
+        lastPointer = point;
+      }
+    } else {
+      hoveredParticle = getParticleAt(point.x, point.y);
+      if (draggedParticle) moveParticleToPointer(draggedParticle, point);
+    }
+    canvasElement.style.cursor = hoveredParticle || draggedParticle || viewMode === "3d" ? "pointer" : "default";
   });
 
   canvasElement.addEventListener("pointerdown", (event) => {
     handledByNativePointer = true;
     window.setTimeout(() => { handledByNativePointer = false; }, 0);
     const point = getCanvasPointerPosition(event);
-    const clickedParticle = getParticleAt(point.x, point.y);
+    const clickedParticle = viewMode === "3d" ? getParticleAt3D(point.x, point.y) : getParticleAt(point.x, point.y);
+    isPointerDown = true;
+    lastPointer = point;
+    canvasElement.setPointerCapture?.(event.pointerId);
     if (clickedParticle) {
       selectedParticle = clickedParticle;
-      draggedParticle = clickedParticle;
-      isPointerDown = true;
-      canvasElement.setPointerCapture?.(event.pointerId);
+      draggedParticle = viewMode === "3d" ? null : clickedParticle;
       updateSelectedCard(clickedParticle);
-    } else {
+    } else if (viewMode === "2d") {
       buildScene(artPlan);
     }
   });
@@ -313,6 +460,7 @@ function setupCanvasInteractions(canvasElement) {
   canvasElement.addEventListener("pointerup", (event) => {
     isPointerDown = false;
     draggedParticle = null;
+    lastPointer = null;
     canvasElement.releasePointerCapture?.(event.pointerId);
   });
   canvasElement.addEventListener("pointercancel", () => {
@@ -402,9 +550,31 @@ function setupControls() {
   });
 
   document.getElementById("saveBtn").addEventListener("click", () => {
-    saveCanvas("math-knowledge-graph", "png");
-    setStatus("PNG файл хадгалагдлаа");
+    saveCanvas("math-knowledge-graph-" + viewMode, "png");
+    setStatus((viewMode === "3d" ? "3D" : "2D") + " PNG файл хадгалагдлаа");
   });
+
+  document.getElementById("view2dBtn").addEventListener("click", () => setViewMode("2d"));
+  document.getElementById("view3dBtn").addEventListener("click", () => setViewMode("3d"));
+}
+
+function setViewMode(nextMode) {
+  viewMode = nextMode;
+  selectedParticle = null;
+  hoveredParticle = null;
+  isPointerDown = false;
+  draggedParticle = null;
+  lastPointer = null;
+  document.getElementById("view2dBtn").classList.toggle("active", nextMode === "2d");
+  document.getElementById("view3dBtn").classList.toggle("active", nextMode === "3d");
+  document.getElementById("view2dBtn").setAttribute("aria-pressed", String(nextMode === "2d"));
+  document.getElementById("view3dBtn").setAttribute("aria-pressed", String(nextMode === "3d"));
+  document.getElementById("canvasHint").innerHTML = nextMode === "3d"
+    ? "<span>DRAG</span> canvas дээр чирж 3D орон зайг эргүүлнэ <span class=\"hint-separator\">·</span> <span>CLICK</span> node дээр дарж судална"
+    : "<span>CLICK</span> canvas дээр дарж шинэ arrangement үүсгэнэ <span class=\"hint-separator\">·</span> <span>DRAG</span> node-уудыг судална";
+  document.getElementById("viewHint").innerHTML = nextMode === "3d" ? "гүний тэнхлэг<br>нэг санаа" : "холбоос бүр<br>нэг санаа";
+  setStatus(nextMode === "3d" ? "3D орон зай идэвхтэй" : "2D график идэвхтэй");
+  updateSelectedCard(null);
 }
 
 function updateSelectedCard(particle) {

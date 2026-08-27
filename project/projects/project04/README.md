@@ -8,6 +8,10 @@
 
 Графикийн зүүн талын удирдлагын хэсгээс 8–24 хүртэлх зангилааны тоо, хөдөлгөөний хурд, circle/square/triangle хэлбэр, мэдлэгийн бүлэг, тайлбарын харагдац, гурван өнгийн палитр болон background-ийг өөрчилнө. “График шинэчлэх” нь `artPlan`-аас scene-ийг дахин байгуулж, “PNG хадгалах” нь canvas-ийг зураг болгон татна.
 
+## 2D ба 3D view
+
+Графикийн гарчгийн хэсгийн **2D VIEW / 3D VIEW** switcher-ээр хоёр өөр харагдацын хооронд шилжинэ. 2D view нь өмнөх node/link arrangement, click-to-rebuild болон node drag interaction-ийг хадгална. 3D view нь node бүрт `z` ба `baseZ` координат оноож, perspective projection, depth sorting, orbital grid болон гүний хөдөлгөөнөөр spatial knowledge map үүсгэнэ. 3D canvas дээр drag хийхэд camera-ийн x/y rotation өөрчлөгдөж, node дээр дарахад тухайн ойлголтын formula ба description selected card-д гарна.
+
 ## Engine flow
 
 ```text
@@ -30,7 +34,7 @@ Canvas
 
 ## Required concepts
 
-Төсөл нь data-driven design, object configuration, array of objects, loops, functions, parameters, conditionals, DOM events болон p5.js animation-ийг ашиглана. `buildScene()`, `updateParticle()`, `drawParticle()`, `drawEdges()` зэрэг функцүүд тус тусын responsibility-тай. `mousePressed()`, `mouseDragged()`, range input, select, checkbox, color input болон button event-ууд нь scene болон UI-г удирдана.
+Төсөл нь data-driven design, object configuration, array of objects, loops, functions, parameters, conditionals, DOM events болон p5.js animation-ийг ашиглана. `buildScene()`, `updateParticle()`, `drawParticle()`, `drawEdges()`, `draw3DScene()`, `project3D()` зэрэг функцүүд тус тусын responsibility-тай. `mousePressed()`, `mouseDragged()`, native pointer events, range input, select, checkbox, color input болон button event-ууд нь scene болон UI-г удирдана.
 
 ## Project structure
 
@@ -68,7 +72,7 @@ Object болон array of objects-ийг visual relationship-тэй холбо�
 
 ## Ямар асуудал шийдсэн
 
-Controls өөрчлөх үед хуучин scene-ийн төлөв үлдэх асуудлыг `buildScene()` эхэнд particles болон graphEdges-ийг дахин байгуулах замаар шийдсэн. Topic filter идэвхжихэд тухайн category-ийн node-ууд үлдэж, холбоосууд зөвхөн харагдаж буй зангилаануудын хооронд үүснэ. Canvas-ийн захад particle гарахаас сэргийлж size-based boundary logic нэмсэн. Canvas-ийн гаднах controls дээр дарахад mouse rebuild ажиллахгүй; зөвхөн canvas доторх сул хэсэгт дарахад arrangement шинэчлэгдэнэ.
+Controls өөрчлөх үед хуучин scene-ийн төлөв үлдэх асуудлыг `buildScene()` эхэнд particles болон graphEdges-ийг дахин байгуулах замаар шийдсэн. Topic filter идэвхжихэд тухайн category-ийн node-ууд үлдэж, холбоосууд зөвхөн харагдаж буй зангилаануудын хооронд үүснэ. Canvas-ийн захад particle гарахаас сэргийлж size-based boundary logic нэмсэн. Responsive canvas масштаблагдсан үед node selection алдагдахгүй байлгахын тулд native pointer coordinate mapping ашигласан. 3D view-д depth sorting болон perspective projection нэмсэн бөгөөд canvas-ийн гаднах controls дээр дарахад mouse rebuild ажиллахгүй; 2D canvas-ийн сул хэсэгт дарахад arrangement шинэчлэгдэнэ.
 
 ## Submission
 
