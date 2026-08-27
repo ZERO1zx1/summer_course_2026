@@ -1,0 +1,100 @@
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color: #172033;
+  background: linear-gradient(135deg, #eef4ff 0%, #fff7ef 100%);
+}
+
+.home-shell {
+  width: min(1050px, 92%);
+  margin: 0 auto;
+  padding: 70px 0;
+}
+
+.hero {
+  max-width: 720px;
+  margin-bottom: 34px;
+}
+
+.eyebrow {
+  color: #5b5bd6;
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+}
+
+h1 {
+  margin: 10px 0 14px;
+  font-size: clamp(2rem, 5vw, 4rem);
+  line-height: 1.05;
+}
+
+.hero p:not(.eyebrow) {
+  color: #536078;
+  font-size: 1.08rem;
+  line-height: 1.7;
+}
+
+code {
+  padding: 0.15em 0.35em;
+  border-radius: 5px;
+  background: #e7ecfa;
+}
+
+.exercise-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+  gap: 14px;
+}
+
+.exercise-card {
+  display: grid;
+  grid-template-columns: 42px 1fr 24px;
+  align-items: center;
+  gap: 14px;
+  padding: 20px;
+  color: inherit;
+  text-decoration: none;
+  background: rgba(255, 255, 255, .78);
+  border: 1px solid rgba(100, 110, 160, .18);
+  border-radius: 18px;
+  transition: transform .2s, box-shadow .2s, border-color .2s;
+}
+
+.exercise-card:hover {
+  transform: translateY(-3px);
+  border-color: #7777e8;
+  box-shadow: 0 14px 30px rgba(40, 50, 100, .12);
+}
+
+.exercise-number {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  color: white;
+  font-weight: 800;
+  background: #6464db;
+}
+
+.exercise-card strong,
+.exercise-card small {
+  display: block;
+}
+
+.exercise-card small {
+  margin-top: 5px;
+  color: #64708a;
+  font-size: .83rem;
+}
+
+.arrow {
+  color: #6464db;
+  font-size: 1.4rem;
+}

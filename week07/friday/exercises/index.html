@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Catch the Target</title>
+  <link rel="stylesheet" href="./css/style.css">
+  <!-- p5.js CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.9.0/p5.js"></script>
+</head>
+<body>
+  <h1>Catch the Target</h1>
+
+  <div class="game-info">
+      <div>Score: <span id="score-value">0</span></div>
+      <div>Lives: <span id="lives-value">3</span></div>
+  </div>
+
+  <div class="controls">
+      <label for="difficulty-select">Difficulty</label>
+      <select id="difficulty-select">
+        <option value="easy">Easy</option>
+        <option value="medium">Medium</option>
+        <option value="hard">Hard</option>
+      </select>
+      <button id="start-button">Start</button>
+      <button id="reset-button">Reset</button>
+      <button id="add-deer-button">🦌 Add Deer</button>
+  </div>
+
+  <div class="controls">
+      <span>Deer: <span id="deer-count">0</span></span>
+  </div>
+
+  <div id="canvas-container"></div>
+
+  <!-- Main logic -->
+  <script src="./js/sketch.js"></script>
+</body>
+</html>

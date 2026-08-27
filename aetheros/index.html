@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="glass">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AetherOS: Creative Studio</title>
+  <link rel="stylesheet" href="./style.css" />
+  <!-- Three.js (UMD global build, works from file://) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+</head>
+<body>
+  <!-- ===================== BOOT SCREEN ===================== -->
+  <div id="boot">
+    <div class="boot-logo">AETHER<span>OS</span></div>
+    <div class="boot-bar"><div class="boot-fill" id="bootFill"></div></div>
+    <div class="boot-status" id="bootStatus">Initializing kernel…</div>
+  </div>
+
+  <!-- ===================== DESKTOP ===================== -->
+  <div id="desktop" class="hidden">
+    <!-- App launcher dock -->
+    <div id="launcher">
+      <div class="launch-icon" data-app="particles"><span>✦</span>Particle Studio</div>
+      <div class="launch-icon" data-app="synth"><span>♪</span>Synth &amp; Beat</div>
+      <div class="launch-icon" data-app="voice"><span>🎙</span>Voice Core</div>
+      <div class="launch-icon" data-app="files"><span>⚙</span>Presets</div>
+    </div>
+
+    <!-- Windows render here -->
+    <div id="windows"></div>
+
+    <!-- ===================== TASKBAR ===================== -->
+    <div id="taskbar">
+      <div class="tb-left">
+        <button id="startBtn" class="tb-btn">AetherOS</button>
+        <div id="taskItems"></div>
+      </div>
+      <div class="tb-center">
+        <canvas id="tbViz" width="90" height="28"></canvas>
+      </div>
+      <div class="tb-right">
+        <button id="themeBtn" class="tb-btn" title="Cycle theme">◐ Theme</button>
+        <button id="voiceToggle" class="tb-btn" title="Toggle voice">🎙 Voice</button>
+        <span id="clock" class="tb-clock">--:--</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== START MENU ===================== -->
+  <div id="startMenu" class="hidden">
+    <div class="sm-title">AetherOS Menu</div>
+    <button class="sm-item" data-app="particles">✦ Particle Studio</button>
+    <button class="sm-item" data-app="synth">♪ Synth &amp; Beat Sequencer</button>
+    <button class="sm-item" data-app="voice">🎙 Voice Command Center</button>
+    <button class="sm-item" data-app="files">⚙ Presets &amp; Persistence</button>
+    <hr />
+    <button class="sm-item" id="smSave">💾 Save Workspace</button>
+    <button class="sm-item" id="smExport">⬇ Export JSON</button>
+    <button class="sm-item" id="smImport">⬆ Import JSON</button>
+    <button class="sm-item" id="smReset">⟲ Reset Layout</button>
+    <input type="file" id="importFile" accept="application/json" hidden />
+  </div>
+
+  <script src="./app.js"></script>
+</body>
+</html>
