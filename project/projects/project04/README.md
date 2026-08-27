@@ -1,96 +1,40 @@
-# Generative Art Studio — Scene Engine v1
+# Математик Мэдлэгийн График
 
-Data-driven `artPlan` object болон reusable scene engine ашиглан generative art application.
+**Математик Мэдлэгийн График** нь математик ойлголтуудын хоорондын хамаарлыг хөдөлгөөнт зангилаа, холбоосоор харуулдаг data-driven p5.js интерактив туршлага юм. Хэрэглэгч зангилааны тоо, хурд, хэлбэр, сэдвийн бүлэг болон өнгөний палитрыг өөрчилж, шинэ arrangement үүсгэнэ.
 
-## Engine Flow
+## Онцлох боломжууд
 
-```
+Мэдлэгийн график нь “Олонлог”, “Тоо”, “Функц”, “Тэгшитгэл”, “Вектор”, “Хязгаар”, “Уламжлал”, “Интеграл” зэрэг ойлголтуудыг ангилалтайгаар дүрслэнэ. Зангилааг дарахад сонгосон ойлголтын тодорхойлолт, томьёо гарна. Зангилааг чирж байрлалыг нь судлах боломжтой бөгөөд canvas-ийн сул хэсэг дээр дарахад scene дахин random arrangement-тайгаар build хийнэ.
+
+Графикийн зүүн талын удирдлагын хэсгээс 8–24 хүртэлх зангилааны тоо, хөдөлгөөний хурд, circle/square/triangle хэлбэр, мэдлэгийн бүлэг, тайлбарын харагдац, гурван өнгийн палитр болон background-ийг өөрчилнө. “График шинэчлэх” нь `artPlan`-аас scene-ийг дахин байгуулж, “PNG хадгалах” нь canvas-ийг зураг болгон татна.
+
+## Engine flow
+
+```text
 artPlan (өгөгдөл)
    ↓
-buildScene(plan)        — plan.count ширхэг particle үүсгэнэ
+buildScene(plan)       — nodePool-оос particles array үүсгэнэ
    ↓
-particles[] (array of objects)
+particles[]            — position, velocity, category, formula бүхий object-ууд
    ↓
-updateParticle(p)       — x += vx, y += vy, boundary bounce
+updateParticle(p)      — drift, spring motion, boundary bounce
    ↓
-drawParticle(p, shape)  — circle / square / triangle зурна
+drawEdges()           — математик ойлголтын холбоосуудыг зурна
+   ↓
+drawParticle(p)      — circle / square / triangle + labels
    ↓
 Canvas
 ```
 
-**Гол зарчим:** Кодыг байнга өөрчлөхгүй, зөвхөн өгөгдлийг (artPlan) өөрчилж өөр scene үүсгэнэ.
+Гол зарчим нь engine-ийн логикийг байнга өөрчлөхгүйгээр `artPlan` болон математик өгөгдлийн хүснэгтийг өөрчлөн өөр scene үүсгэхэд оршино.
 
-## Features
+## Required concepts
 
-### artPlan (data-driven configuration)
-```js
-const artPlan = {
-  title: "Neon Dreams",
-  background: "#0a0a1a",
-  palette: ["#00ff88", "#00ccff", "#ff00ff"],
-  shape: "circle",
-  count: 15,
-  speed: 1.5,
-  minSize: 20,
-  maxSize: 55
-};
-```
+Төсөл нь data-driven design, object configuration, array of objects, loops, functions, parameters, conditionals, DOM events болон p5.js animation-ийг ашиглана. `buildScene()`, `updateParticle()`, `drawParticle()`, `drawEdges()` зэрэг функцүүд тус тусын responsibility-тай. `mousePressed()`, `mouseDragged()`, range input, select, checkbox, color input болон button event-ууд нь scene болон UI-г удирдана.
 
-### Engine functions
-- `buildScene(plan)` — plan-аас particles array үүсгэнэ
-- `updateParticle(particle)` — хөдөлгөөн + boundary logic
-- `drawParticle(particle, shape)` — shape-аар render хийнэ
+## Project structure
 
-### HTML Controls
-- **Particle Count** slider (5–50) — `artPlan.count` өөрчилнө
-- **Speed** slider (0.5–3) — `artPlan.speed` өөрчилнө
-- **Shape** select — circle / square / triangle
-- **Background** color picker — `artPlan.background` өөрчилнө
-- **Palette** 3 color picker — `artPlan.palette` өөрчилнө
-- **Rebuild Scene** button — scene дахин build хийнэ
-- **Save Screenshot** button — canvas-ийг PNG хадгална
-- **Mouse click** — canvas дээр дарахад scene rebuild
-
-## Required Concepts (ашигласан)
-
-- ✅ Data-driven design
-- ✅ Object configuration (artPlan)
-- ✅ Array of objects (particles[])
-- ✅ Loops (for loop in buildScene, draw)
-- ✅ Functions (buildScene, updateParticle, drawParticle)
-- ✅ Parameters (plan, particle, shape)
-- ✅ Conditionals (if/else shape check, boundary check)
-- ✅ DOM events (addEventListener: input, change, click)
-- ✅ p5.js animation (setup, draw, mousePressed)
-
-## Bonus features
-
-- ✅ Triangle shape дэмжсэн
-- ✅ minSize / maxSize plan-д оруулсан
-- ✅ Save screenshot button
-
-## Юу хийсэн
-
-Data-driven scene engine бүтээж, HTML controls-оор artPlan-ийн бүх property-г удирдаж чаддаг generative art studio хийсэн. Engine кодыг огт өөрчлөхгүйгээр зөвхөн өгөгдөл өөрчилж янз бүрийн scene үүсгэдэг болгосон.
-
-## Юу сурсан
-
-- Object болон array of objects ашиглан өгөгдөл төвтэй програм бичих
-- Function-уудыг responsibility-гаар нь салгах (build / update / render)
-- DOM events ашиглан HTML элементүүдээс canvas-г удирдах
-- Data өөрчлөх ба engine code өөрчлөхийн ялгаа
-
-## Ямар асуудал шийдсэн
-
-- **Асуудал:** Controls өөрчлөх бүрд particle-ууд хуучин утгатайгаа үлдэж байсан.
-  **Шийдэл:** `buildScene()` эхэнд `particles = []` гэж хуучин массивыг цэвэрлэж, шинээр үүсгэдэг болгосон.
-
-- **Асуудал:** mousePressed() нь controls дээр дарахад ч ажиллаж байсан.
-  **Шийдэл:** Canvas-ийн координат дотор байгаа эсэхийг шалгах нөхцөл нэмсэн.
-
-## Project Structure
-
-```
+```text
 project04/
 ├── index.html
 ├── css/
@@ -98,14 +42,38 @@ project04/
 ├── js/
 │   ├── p5.js
 │   └── script.js
-├── README.md
-└── screenshots/
-    └── result.png
+├── screenshots/
+│   └── result.png
+└── README.md
 ```
+
+## Ажиллуулах
+
+`index.html` нь p5.js-ийн local хувилбарыг ашигладаг тул project04-ийн хавтсыг local static server-ээр нээхийг зөвлөж байна.
+
+```bash
+cd project/projects/project04
+npx --yes serve .
+```
+
+Дараа нь терминалд гарсан local URL-ийг browser-оор нээнэ.
+
+## Юу хийсэн
+
+Өмнөх Generative Art Studio scene engine-ийг математикийн мэдлэгийн сүлжээ болгон өргөтгөсөн. Particle бүрийг математик ойлголтын object болгож, category, formula, description, холбоосын өгөгдөл нэмсэн. График нь зөвхөн чимэглэл биш, ойлголтуудын хоорондын relationship-ийг харах боломжтой болсон.
+
+## Юу сурсан
+
+Object болон array of objects-ийг visual relationship-тэй холбож, нэг data source-оос node болон edge-ийг зэрэг байгуулах арга сурсан. Мөн p5.js-ийн animation loop, DOM controls, mouse interaction, responsive canvas resize болон CSS-ийн dark editorial layout-ийг нэг туршлагад уялдуулсан.
+
+## Ямар асуудал шийдсэн
+
+Controls өөрчлөх үед хуучин scene-ийн төлөв үлдэх асуудлыг `buildScene()` эхэнд particles болон graphEdges-ийг дахин байгуулах замаар шийдсэн. Topic filter идэвхжихэд тухайн category-ийн node-ууд үлдэж, холбоосууд зөвхөн харагдаж буй зангилаануудын хооронд үүснэ. Canvas-ийн захад particle гарахаас сэргийлж size-based boundary logic нэмсэн. Canvas-ийн гаднах controls дээр дарахад mouse rebuild ажиллахгүй; зөвхөн canvas доторх сул хэсэгт дарахад arrangement шинэчлэгдэнэ.
 
 ## Submission
 
-- **Student Name:** [Нэр]
+- **Student Name:** [Нэрээ оруулна уу]
 - **GitHub Repository:** https://github.com/ZERO1zx1/summer_course_2026
-- **Firebase Live Demo:** https://project04-art.web.app
-- **Final Commit:** [hash]
+- **Project path:** `project/projects/project04`
+- **Firebase Live Demo:** [Deploy хийсний дараа URL оруулна уу]
+- **Final Commit:** [Final commit hash оруулна уу]
