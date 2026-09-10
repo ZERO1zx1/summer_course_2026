@@ -169,8 +169,8 @@ function drawGrid() {
 
 function drawEdges() {
   for (const edge of graphEdges) {
-    const alpha = edge.from === hoveredParticle || edge.to === hoveredParticle ? 160 : 76;
-    stroke(150, 188, 255, alpha);
+    const edgeAlpha = edge.from === hoveredParticle || edge.to === hoveredParticle ? 160 : 76;
+    stroke(150, 188, 255, edgeAlpha);
     strokeWeight(edge.from === hoveredParticle || edge.to === hoveredParticle ? 1.8 : 1);
     line(edge.from.x, edge.from.y, edge.to.x, edge.to.y);
     if (edge.from === hoveredParticle || edge.to === hoveredParticle) {
@@ -225,8 +225,8 @@ function project3D(point) {
   const sinX = Math.sin(cameraRotation.x);
   const rotatedY = y * cosX - rotatedZ * sinX;
   const depth = y * sinX + rotatedZ * cosX;
-  const perspective = constrain(520 / (520 + depth), 0.58, 1.55);
-  return { x: centerX + rotatedX * perspective, y: centerY + rotatedY * perspective, scale: perspective, depth };
+  const perspectiveScale = constrain(520 / (520 + depth), 0.58, 1.55);
+  return { x: centerX + rotatedX * perspectiveScale, y: centerY + rotatedY * perspectiveScale, scale: perspectiveScale, depth };
 }
 
 function draw3DScene() {
@@ -257,19 +257,19 @@ function draw3DGrid() {
 }
 
 function drawProjectedLine(start, end) {
-  const first = project3D(start);
-  const second = project3D(end);
-  line(first.x, first.y, second.x, second.y);
+  const projectedStart = project3D(start);
+  const projectedEnd = project3D(end);
+  line(projectedStart.x, projectedStart.y, projectedEnd.x, projectedEnd.y);
 }
 
 function draw3DEdges() {
   for (const edge of graphEdges) {
-    const first = project3D(edge.from);
-    const second = project3D(edge.to);
+    const projectedFrom = project3D(edge.from);
+    const projectedTo = project3D(edge.to);
     const isActive = edge.from === hoveredParticle || edge.to === hoveredParticle || edge.from === selectedParticle || edge.to === selectedParticle;
     stroke(150, 188, 255, isActive ? 175 : 82);
     strokeWeight(isActive ? 1.8 : 1);
-    line(first.x, first.y, second.x, second.y);
+    line(projectedFrom.x, projectedFrom.y, projectedTo.x, projectedTo.y);
   }
 }
 
@@ -408,16 +408,16 @@ function getParticleAt3D(x, y) {
 }
 
 function getCanvasPointerPosition(event) {
-  const rect = event.currentTarget.getBoundingClientRect();
+  const bounds = event.currentTarget.getBoundingClientRect();
   return {
-    x: constrain((event.clientX - rect.left) * (width / rect.width), 0, width),
-    y: constrain((event.clientY - rect.top) * (height / rect.height), 0, height)
+    x: constrain((event.clientX - bounds.left) * (width / bounds.width), 0, width),
+    y: constrain((event.clientY - bounds.top) * (height / bounds.height), 0, height)
   };
 }
 
-function moveParticleToPointer(particle, point) {
-  particle.x = constrain(point.x, particle.size + 8, width - particle.size - 8);
-  particle.y = constrain(point.y, particle.size + 8, height - particle.size - 8);
+function moveParticleToPointer(particle, pos) {
+  particle.x = constrain(pos.x, particle.size + 8, width - particle.size - 8);
+  particle.y = constrain(pos.y, particle.size + 8, height - particle.size - 8);
   particle.baseX = particle.x;
   particle.baseY = particle.y;
 }
@@ -425,17 +425,17 @@ function moveParticleToPointer(particle, point) {
 // Native pointer events account for CSS-scaled canvas dimensions on responsive screens.
 function setupCanvasInteractions(canvasElement) {
   canvasElement.addEventListener("pointermove", (event) => {
-    const point = getCanvasPointerPosition(event);
+    const pos = getCanvasPointerPosition(event);
     if (viewMode === "3d") {
-      hoveredParticle = getParticleAt3D(point.x, point.y);
+      hoveredParticle = getParticleAt3D(pos.x, pos.y);
       if (isPointerDown && lastPointer) {
-        cameraRotation.y += (point.x - lastPointer.x) * 0.009;
-        cameraRotation.x = constrain(cameraRotation.x + (point.y - lastPointer.y) * 0.006, -1.05, 1.05);
-        lastPointer = point;
+        cameraRotation.y += (pos.x - lastPointer.x) * 0.009;
+        cameraRotation.x = constrain(cameraRotation.x + (pos.y - lastPointer.y) * 0.006, -1.05, 1.05);
+        lastPointer = pos;
       }
     } else {
-      hoveredParticle = getParticleAt(point.x, point.y);
-      if (draggedParticle) moveParticleToPointer(draggedParticle, point);
+      hoveredParticle = getParticleAt(pos.x, pos.y);
+      if (draggedParticle) moveParticleToPointer(draggedParticle, pos);
     }
     canvasElement.style.cursor = hoveredParticle || draggedParticle || viewMode === "3d" ? "pointer" : "default";
   });
@@ -443,10 +443,10 @@ function setupCanvasInteractions(canvasElement) {
   canvasElement.addEventListener("pointerdown", (event) => {
     handledByNativePointer = true;
     window.setTimeout(() => { handledByNativePointer = false; }, 0);
-    const point = getCanvasPointerPosition(event);
-    const clickedParticle = viewMode === "3d" ? getParticleAt3D(point.x, point.y) : getParticleAt(point.x, point.y);
+    const pos = getCanvasPointerPosition(event);
+    const clickedParticle = viewMode === "3d" ? getParticleAt3D(pos.x, pos.y) : getParticleAt(pos.x, pos.y);
     isPointerDown = true;
-    lastPointer = point;
+    lastPointer = pos;
     canvasElement.setPointerCapture?.(event.pointerId);
     if (clickedParticle) {
       selectedParticle = clickedParticle;
